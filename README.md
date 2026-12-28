@@ -282,7 +282,7 @@ Per sostituire un effetto basta mettere un MP3 con lo stesso nome nella cartella
 - **Sviluppo:** realizzato in conversazione con Claude (Anthropic).
 - **Effetti sonori in `sfx/`:** generati dall'autore con [Suno](https://suno.com). Il loro riutilizzo è soggetto ai termini di Suno validi per il piano con cui sono stati creati: verificali prima di ridistribuirli o usarli altrove.
 - **Colonna sonora:** composta per questo gioco e sintetizzata dal browser.
-- **Licenza del codice:** non ancora indicata. Finché non viene aggiunto un file `LICENSE`, tutti i diritti restano riservati all'autore.
+- **Licenza del codice:** [MIT](LICENSE). Puoi usarlo, modificarlo e ridistribuirlo liberamente, citando l'autore. La licenza non copre i file audio della cartella `sfx/`.
 
 ---
 
