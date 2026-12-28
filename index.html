@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e3a2a">
+<title>Operazione Soldatini</title>
+<meta name="claude:search" content="Operazione Soldatini è un arbitro digitale per giocare con i soldatini di plastica beige, rossi e verdi in due o tre giocatori. L'app lancia i dadi, detta turni, movimenti, battaglie, assalti alle basi ed eventi a sorpresa, con suoni e punteggio. Gioco da tavolo e da pavimento per bambini e adulti, stile wargame semplificato con soldatini giocattolo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Bangers&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Idea: tavolo da campo. Fondo verde oliva, schede color carta da mappa, timbri a stencil, ottone per le azioni. Una colonna, pensata per il telefono. */
+:root{
+  --campo:#2e3a2a; --campo2:#3b4a35; --carta:#efe6cf; --carta2:#e2d6b8;
+  --inchiostro:#22271d; --tenue:#6b6852; --ottone:#dba63e; --ottone-ink:#2a2110;
+  --display:"Saira Stencil One","Impact","Arial Black",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--campo);color:var(--carta);font-family:var(--body);font-size:17px;line-height:1.4;
+  background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.07) 0,transparent 45%),radial-gradient(circle at 85% 80%,rgba(0,0,0,.22) 0,transparent 50%);transition:background-color .4s}
+#wrap{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.04em;margin:0;text-transform:uppercase;color:var(--ottone)}
+h2{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.03em;margin:0;text-transform:uppercase;text-wrap:balance;line-height:1.1}
+h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--tenue);font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ottone);outline-offset:2px}
+.tools{display:flex;gap:6px}
+.tool{border:1.5px solid #6f7d63;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:600;color:var(--carta)}
+.card{background:var(--carta);color:var(--inchiostro);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 3px 0 #1c2418}
+.btn{display:block;width:100%;padding:16px;border-radius:12px;font-family:var(--display);font-size:20px;letter-spacing:.04em;text-transform:uppercase;
+  background:var(--ottone);color:var(--ottone-ink);box-shadow:0 4px 0 #9a7120;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a7120}
+.btn.sec{background:var(--carta2);color:var(--inchiostro);box-shadow:0 4px 0 #b9ab85}
+.btn.dark{background:var(--campo2);color:var(--carta);box-shadow:0 4px 0 #1c2418}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn small{display:block;font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 0;min-width:0}
+.seg{display:flex;background:var(--carta2);border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px 6px;border-radius:7px;font-weight:700;font-size:15px}
+.seg button.on{background:var(--inchiostro);color:var(--carta)}
+.field{display:flex;flex-direction:column;gap:8px}
+input[type=text]{font:inherit;font-weight:600;width:100%;padding:11px 12px;border-radius:9px;border:2px solid #b9ab85;background:#fbf6e6;color:var(--inchiostro)}
+.prow{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:11px;border:2px solid var(--carta2);border-left:10px solid var(--c)}
+.sw{display:flex;gap:8px;align-items:center}
+.sw button{width:38px;height:38px;border-radius:50%;background:var(--c);border:3px solid transparent;flex:none}
+.sw button.on{border-color:var(--inchiostro);box-shadow:0 0 0 2px var(--carta) inset}
+.chk{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;text-align:left;padding:4px 0}
+.chk i{width:24px;height:24px;border-radius:6px;border:2px solid var(--inchiostro);flex:none;display:grid;place-items:center;font-style:normal;font-weight:700}
+.chk.on i{background:var(--inchiostro);color:var(--carta)}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:46px;height:46px;border-radius:10px;background:var(--carta2);font-size:26px;font-weight:700}
+.step b{font-family:var(--display);font-weight:400;font-size:30px;min-width:48px;text-align:center}
+.scn{display:flex;flex-direction:column;gap:6px}
+.scn button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left;padding:11px 12px;border-radius:9px;background:var(--carta2);border:2px solid transparent}
+.scn button.on{background:var(--inchiostro);color:var(--carta)}
+.scn b{font-family:var(--display);font-weight:400;font-size:18px;letter-spacing:.03em;text-transform:uppercase}
+.scn span{font-size:14px;font-weight:600;opacity:.8}
+.tool.dk{color:var(--inchiostro);border-color:#b9ab85;text-align:center;padding:10px;cursor:pointer}
+/* tabellone */
+.sb{display:flex;gap:8px}
+.pl{flex:1;min-width:0;border-radius:11px;padding:9px 10px;background:var(--c);color:var(--ink);display:flex;flex-direction:column;gap:2px;opacity:.55;border:3px solid transparent}
+.pl.cur{opacity:1;border-color:var(--ottone);box-shadow:0 0 0 2px var(--campo) inset}
+.pl.dead{opacity:.3;text-decoration:line-through}
+.pl b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .n{font-family:var(--display);font-size:26px;line-height:1}
+.pl .n small{font-family:var(--body);font-size:12px;font-weight:600}
+.pl .h{font-size:14px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.giro{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#b9c2a8;font-weight:700;text-align:center}
+.band{background:var(--c);color:var(--ink);margin:-18px -18px 0;padding:14px 18px;border-radius:14px 14px 0 0}
+.band h3{color:inherit;opacity:.8}
+.big{font-size:19px;font-weight:600}
+.note{font-size:15px;color:var(--tenue)}
+.stamp{align-self:flex-start;font-family:var(--display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;border:2px solid currentColor;border-radius:6px;padding:2px 9px;transform:rotate(-2deg);color:#a3311f}
+/* dadi */
+.dice{display:flex;gap:14px;justify-content:center}
+.dbox{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:12px 8px;border-radius:12px;background:var(--carta2);min-width:0}
+.dbox.tap{background:var(--c,var(--carta2));color:var(--ink,inherit);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.dbox.wait{opacity:.5}
+.dbox .lbl{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.dbox .tot{font-family:var(--display);font-size:22px}
+.dice.col{flex-direction:column}
+.dd{display:flex;justify-content:center;gap:6px}
+.d3{--s:58px;width:var(--s);height:var(--s);perspective:520px;margin:10px;flex:none}
+.tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(-22deg)}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.cube.idle{animation:tumble 5s linear infinite}
+@keyframes tumble{from{transform:rotateX(0) rotateY(0)}to{transform:rotateX(360deg) rotateY(720deg)}}
+.f{position:absolute;inset:0;border-radius:16%;background:#fffdf5;border:2px solid var(--inchiostro);box-shadow:inset 0 0 10px rgba(0,0,0,.18);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13%}
+.f i{border-radius:50%;margin:9%}
+.f i.p{background:var(--inchiostro)}
+.f1{transform:translateZ(calc(var(--s)/2))}
+.f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.f3{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.f2{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.f5{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.d3.hop{animation:hop .95s ease-out}
+@keyframes hop{0%{transform:translateY(-70px) scale(1.25)}35%{transform:none}55%{transform:translateY(-22px)}75%{transform:none}88%{transform:translateY(-7px)}100%{transform:none}}
+.ord{display:flex;gap:10px}
+.ord div{flex:1;background:var(--inchiostro);color:var(--carta);border-radius:12px;padding:12px;text-align:center}
+.ord b{display:block;font-family:var(--display);font-weight:400;font-size:44px;line-height:1;color:var(--ottone)}
+.ord span{font-size:14px;font-weight:600}
+.res{font-family:var(--display);font-size:24px;text-transform:uppercase;text-align:center;line-height:1.15;text-wrap:balance}
+.res.win{color:#3d6b2f}.res.bad{color:#a3311f}
+ol,ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px}
+/* finestre */
+#modal{position:fixed;inset:0;background:rgba(20,26,17,.8);display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+#modal.on{display:flex}
+#modal .card{max-width:520px;width:100%;max-height:88%;overflow:auto}
+.adj{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--carta2)}
+.adj .step button{width:38px;height:38px;font-size:22px}
+.adj .step b{font-size:22px;min-width:34px}
+.adj .step{gap:6px}
+.rank{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--c);color:var(--ink);font-weight:700}
+.rank b{font-family:var(--display);font-weight:400;font-size:24px;margin-left:auto}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:4;animation:fall 3s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* duello a fumetti */
+#fx{position:fixed;inset:0;z-index:9;display:none;overflow:hidden;background:#15180f;font-family:"Bangers","Impact","Arial Black",sans-serif;letter-spacing:.04em}
+#fx.on{display:block}
+#fx.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-9px,6px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(4px,5px)}}
+.half{position:absolute;left:0;right:0;height:58%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background-color:var(--c);background-image:radial-gradient(rgba(0,0,0,.22) 22%,transparent 23%);background-size:14px 14px;color:#fff}
+.hl{top:0;clip-path:polygon(0 0,100% 0,100% 80%,0 100%);animation:inL .4s cubic-bezier(.2,1.4,.4,1) both;padding-bottom:9%}
+.hr{bottom:0;clip-path:polygon(0 20%,100% 0,100% 100%,0 100%);animation:inR .4s cubic-bezier(.2,1.4,.4,1) both;padding-top:9%}
+@keyframes inL{from{transform:translateX(-110%)}}
+@keyframes inR{from{transform:translateX(110%)}}
+.nm{font-size:clamp(40px,9vmin,96px);line-height:1;text-transform:uppercase;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:4px 4px 0 #000;transform:rotate(-4deg);padding:0 14px;text-align:center}
+.tt{font-size:clamp(20px,4vmin,40px);background:#000;color:#ffe14d;padding:2px 14px;transform:rotate(-4deg);text-transform:uppercase}
+.half .d3{--s:66px}
+.vs{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:clamp(96px,22vmin,220px);line-height:1;color:#ffe14d;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:6px 6px 0 #c2281e;animation:slam .35s .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes slam{from{transform:scale(5) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+.rays{position:absolute;inset:-60%;background:repeating-conic-gradient(var(--c) 0 8deg,#15180f 8deg 16deg);animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.burst{position:absolute;left:50%;top:42%;translate:-50% -50%;width:min(94vw,82vmin,640px);aspect-ratio:1;display:grid;place-items:center;animation:pop .4s cubic-bezier(.3,1.7,.5,1) both}
+.burst>div{position:absolute;inset:0}
+.st2{background:#c2281e;transform:rotate(9deg) scale(1.08)}
+.st{background:#ffe14d}
+.pow{position:relative;font-size:clamp(50px,16vmin,140px);color:#e8362a;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:5px 5px 0 #000;transform:rotate(-9deg);white-space:nowrap}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.ban{position:absolute;left:-4%;right:-4%;bottom:13%;text-align:center;font-size:clamp(28px,6vmin,60px);line-height:1.1;color:#000;background:#fff;border-block:5px solid #000;padding:10px 26px;transform:rotate(-3deg);animation:inL .4s .25s both;text-transform:uppercase}
+/* tocco da app: niente selezione del testo, niente zoom col doppio tocco, niente rimbalzo */
+html{-webkit-text-size-adjust:100%;height:100%;background:var(--campo)}
+body{min-height:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+input{-webkit-user-select:text;user-select:text}
+.game{display:flex;flex-direction:column;gap:14px}
+.gb{display:flex;flex-direction:column;gap:8px}
+/* tablet, telefono in orizzontale e schermi larghi: tabellone a lato, scena grande */
+@media (min-width:760px){
+  #wrap{max-width:1120px;padding-inline:max(24px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-right))}
+  #app>.card{max-width:720px;width:100%;margin-inline:auto}
+  #app>.card.setup{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;align-items:start}
+  .setup>h2,.setup>.btn{grid-column:1/-1}
+  .game{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);grid-template-areas:"b c" "t c";grid-template-rows:auto 1fr;gap:16px 22px;align-items:start}
+  .gb{grid-area:b}.stage{grid-area:c}.gt{grid-area:t;flex-direction:column}
+  .gt>*{flex:none}
+  .sb{flex-direction:column}
+  .giro{text-align:left}
+  #modal{align-items:center}
+  #modal .card{max-width:640px}
+}
+@media (min-width:1000px){.dice.col{flex-direction:row}}
+/* duello a fumetti in orizzontale: i due eserciti a sinistra e a destra */
+@media (orientation:landscape){
+  .half{top:0;bottom:0;height:auto;left:auto;right:auto;width:57%}
+  .hl{left:0;clip-path:polygon(0 0,100% 0,80% 100%,0 100%);padding:0 9% 0 0}
+  .hr{right:0;clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);padding:0 0 0 9%}
+  .ban{bottom:6%}
+  .burst{top:45%}
+}
+@media (min-width:760px) and (min-height:600px){
+  body{font-size:19px}
+  h1{font-size:30px}
+  h2{font-size:34px}
+  .card{padding:24px;gap:18px}
+  .band{margin:-24px -24px 0;padding:18px 24px}
+  .btn{font-size:23px;padding:19px}
+  .tool{font-size:16px;padding:9px 14px}
+  .pl{padding:14px 16px}
+  .pl b{font-size:17px}
+  .pl .n{font-size:36px}
+  .pl .h{font-size:17px}
+  .d3{--s:84px;margin:16px}
+  .half .d3{--s:110px;margin:22px}
+  .ord b{font-size:60px}
+  .res{font-size:30px}
+  .stage{min-height:460px}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>Operazione Soldatini</h1>
+    <div class="tools">
+      <button class="tool" data-a="rules">Regole</button>
+      <button class="tool" id="mus" data-a="music">Musica sì</button>
+      <button class="tool" id="snd" data-a="mute">Effetti sì</button>
+    </div>
+  </header>
+  <main id="app" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card"><h2>Si prepara il campo…</h2><p class="note">Un arbitro digitale per i tuoi soldatini beige, rossi e verdi.</p></div>
+  </main>
+</div>
+<div id="fx" aria-hidden="true"></div>
+<div id="modal"><div class="card" id="mbody"></div></div>
+
+<script>
+"use strict";
+const COL={
+  verde:{n:"Verdi",c:"#4c7a3d",ink:"#ffffff"},
+  rosso:{n:"Rossi",c:"#b8392b",ink:"#ffffff"},
+  beige:{n:"Beige",c:"#cdb98a",ink:"#2a2618"}
+};
+const HEARTS=3;
+let S, busy=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const d6=()=>1+rnd(6);
+
+function fresh(){return{v:1,screen:"setup",mute:false,
+  setup:{n:2,soldiers:12,rounds:10,players:[{name:"",color:"verde",junior:false},{name:"",color:"rosso",junior:false},{name:"",color:"beige",junior:false}]}};}
+
+/* ---------- SUONI ---------- */
+let AC=null,sfxBus=null,musBus=null,NB=null,unlocked=false;
+function applyVol(){if(!AC)return;sfxBus.gain.value=S.mute?0:1;musBus.gain.value=S.music===false?0:.5;
+  if(UA.el&&UA.urls.length){if(S.music===false)UA.el.pause();else{const p=UA.el.play();if(p&&p.catch)p.catch(()=>{})}}}
+function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();
+    const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);
+    sfxBus=AC.createGain();musBus=AC.createGain();sfxBus.connect(cp);musBus.connect(cp);
+    NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const ch=NB.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;applyVol()}
+  return AC}catch(e){return null}}
+/* iPhone: senza questo l'audio web resta muto con l'interruttore silenzioso, o finché non c'è un tocco */
+function silentUrl(){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unlock(){const a=ac();if(!a)return;
+  if(a.state!=="running"){try{a.resume()}catch(e){}}
+  if(unlocked)return;unlocked=true;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  try{const el=new Audio(silentUrl());el.loop=true;el.setAttribute("playsinline","");el.volume=.01;const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
+  try{const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}catch(e){}
+  loadSamples();startMusic()}
+function osc(t,f,d,type,g,f2,bus,fc,att){const a=AC;if(!a)return;try{const o=a.createOscillator(),v=a.createGain();
+  o.type=type||"square";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g||.1,t+(att||.012));v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  if(fc){const fl=a.createBiquadFilter();fl.type="lowpass";fl.frequency.value=fc;o.connect(fl);fl.connect(v)}else o.connect(v);
+  v.connect(bus||sfxBus);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function nz(t,d,g,fc,type,bus){const a=AC;if(!a)return;try{const s=a.createBufferSource(),fl=a.createBiquadFilter(),v=a.createGain();
+  s.buffer=NB;s.loop=true;fl.type=type||"lowpass";fl.frequency.value=fc||1000;v.gain.setValueAtTime(g||.2,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(fl);fl.connect(v);v.connect(bus||sfxBus);s.start(t,Math.random()*.5);s.stop(t+d+.02)}catch(e){}}
+const now=()=>ac()?AC.currentTime:0;
+const tone=(f,t0,d,type,g,f2)=>osc(now()+t0,f,d,type,g,f2);
+const noise=(t0,d,g,fc,type)=>nz(now()+t0,d,g,fc,type);
+function shot(t0){noise(t0,.14,.6,1700,"bandpass");noise(t0,.04,.5,6000,"highpass");tone(170,t0,.09,"sine",.35,50)}
+function mg(t0,n){for(let i=0;i<n;i++)shot(t0+i*.075)}
+function boomAt(t0,g){noise(t0,1,(g||.7),480);noise(t0,.25,.4,2500,"bandpass");tone(150,t0,.7,"sine",.55,32)}
+const sfx={
+  click(){tone(520,0,.06,"triangle",.1)},
+  dice(){for(let i=0;i<10;i++)noise(i*.08,.05,.3,2500+rnd(2000),"highpass")},
+  bugle(){[392,523,659,784,659,784].forEach((f,i)=>tone(f,i*.13,i==5?.45:.12,"square",.09))},
+  charge(){[392,523,659,784,659,784].forEach((f,i)=>tone(f,i*.11,i==5?.4:.1,"square",.09));mg(.75,7);tone(2000,1,.4,"sine",.07,600)},
+  drum(){[0,.18,.36,.45,.54].forEach(t=>noise(t,.1,.4,300))},
+  gunfire(){shot(0);shot(.22);mg(.4,6);tone(1900,.3,.35,"sine",.07,550);shot(.95)},
+  whoosh(){noise(0,.4,.35,900,"bandpass");tone(300,0,.35,"sine",.1,900)},
+  slam(){boomAt(0,.5)},
+  boom(){boomAt(0)},
+  snipe(){shot(0);tone(2400,.05,.9,"sine",.06,500);noise(.25,.5,.08,3000,"bandpass")},
+  tank(){tone(55,0,1.2,"sawtooth",.25,45);noise(0,1.2,.25,180);boomAt(.9,.8)},
+  jet(){noise(0,1.5,.35,1500,"bandpass");tone(900,0,1.3,"sine",.07,250);tone(300,0,1.2,"sawtooth",.06,1300);boomAt(1.05,.7);boomAt(1.3,.6)},
+  heli(){for(let i=0;i<18;i++)noise(i*.09,.06,.45,220+i*8);tone(90,0,1.6,"triangle",.12)},
+  robot(){[0,.45,.9].forEach(t=>{noise(t,.18,.5,300);tone(80,t,.2,"square",.15,50)});[880,660,990,740].forEach((f,i)=>tone(f,1.25+i*.09,.08,"square",.07))},
+  plane(){tone(110,0,1.6,"sawtooth",.12,95);noise(0,1.6,.12,400);noise(1.1,.6,.2,1200,"bandpass")},
+  bigboom(){mg(0,4);boomAt(.3,.8);boomAt(.55,.5)},
+  mortar(){tone(1700,0,.7,"sine",.12,280);boomAt(.7,.8)},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.18,"square",.09))},
+  lose(){[392,330,262,196].forEach((f,i)=>tone(f,i*.14,.22,"triangle",.16))},
+  clang(){[1200,1790,2450].forEach(f=>tone(f,0,.5,"sine",.08));noise(0,.06,.4,4000,"highpass");shot(.15)},
+  tie(){tone(440,0,.12,"triangle",.14);tone(440,.18,.12,"triangle",.14);tone(300,.05,.3,"sine",.1,600)},
+  hit(){boomAt(0,.6);tone(220,0,.35,"sawtooth",.12,70)},
+  event(){[659,784,988,1319].forEach((f,i)=>tone(f,i*.07,.22,"sine",.15))},
+  victory(){[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.16,i==7?.9:.14,"square",.1));[0,.32,.64,.96].forEach(t=>noise(t,.1,.35,300))}
+};
+/* Suoni registrati (cartella sfx/): se un file c'è lo si usa, altrimenti resta il suono sintetico */
+const SAMPLES={click:["click"],drum:["tamburo"],event:["evento"],plane:["aereo"],heli:["elicottero"],jet:["jet"],tank:["carro"],hit:["base-colpita"],mortar:["mortaio"],snipe:["cecchino"],tie:["pareggio"],clang:["respinto"],bigboom:["esplosione-grande"],boom:["esplosione"],gunfire:["spari1","spari2"],charge:["carica"]};
+const VOL={click:1.6,"esplosione-grande":.8,carro:.8,evento:1.2,aereo:1.2};
+const BUF={};let samplesAsked=false;
+function loadSamples(){if(samplesAsked||!AC)return;samplesAsked=true;
+  [...new Set(Object.values(SAMPLES).flat())].forEach(n=>{fetch("sfx/"+n+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(ab=>new Promise((ok,ko)=>AC.decodeAudioData(ab,ok,ko))).then(b=>{BUF[n]=b}).catch(()=>{})})}
+function playBuf(n){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[n];g.gain.value=VOL[n]||1;s.connect(g);g.connect(sfxBus);s.start()}
+function play(n){if(!ac())return;try{const got=(SAMPLES[n]||[]).filter(x=>BUF[x]);if(got.length)playBuf(got[rnd(got.length)]);else sfx[n]()}catch(e){}}
+
+/* Colonne sonore originali, una coppia di brani per scenario, suonate da un piccolo sequencer */
+const SC={giungla:{n:"Giungla '68",m:"rock anni '60 e '70",bg:"#2e3a2a"},sbarco:{n:"Sbarco '44",m:"marcia da film di guerra",bg:"#2e3944"},deserto:{n:"Deserto '85",m:"synth d'azione anni '80",bg:"#4b3b27"}};
+const scen=()=>SC[S.setup&&S.setup.scen]?S.setup.scen:"giungla";
+const SONGS={
+ giungla:[
+  {bpm:126,style:"rock",bass:[40,40,43,45,40,40,38,40],mel:[[64,1],[67,.5],[69,.5],[71,1],[69,.5],[67,.5],[71,1.5],[74,.5],[71,2],[74,1],[71,.5],[74,.5],[76,2],[76,1],[74,1],[71,1],[69,1],[64,1],[67,.5],[69,.5],[71,1],[74,1],[76,3],[74,1],[74,1],[69,1],[66,1],[69,1],[64,4]]},
+  {bpm:134,style:"rock",bass:[45,45,48,50,45,45,43,40],mel:[[69,2],[72,1],[74,1],[76,2],[74,1],[72,1],[72,1.5],[76,.5],[79,2],[81,1],[78,1],[74,2],[69,1],[72,1],[76,1],[81,1],[81,3],[79,1],[79,1],[74,1],[71,1],[74,1],[76,4]]}],
+ sbarco:[
+  {bpm:104,style:"march",bass:[38,38,34,36,38,41,45,38],ch:[[62,65,69],[62,65,69],[58,62,65],[60,64,67],[62,65,69],[60,65,69],[61,64,69],[62,65,69]],mel:[[62,1.5],[65,.5],[69,2],[74,3],[72,1],[70,1.5],[69,.5],[65,2],[67,1.5],[72,.5],[76,2],[77,2],[74,1],[69,1],[72,1.5],[69,.5],[65,2],[69,1],[73,1],[76,1],[73,1],[74,4]]},
+  {bpm:112,style:"march",bass:[41,41,34,36,41,38,36,41],ch:[[65,69,72],[65,69,72],[65,70,74],[64,67,72],[65,69,72],[62,65,69],[64,67,72],[65,69,72]],mel:[[65,1],[65,.5],[67,.5],[69,2],[72,1.5],[69,.5],[65,2],[70,1],[70,.5],[72,.5],[74,2],[72,1],[67,1],[64,2],[65,1],[69,1],[72,1],[77,1],[74,1.5],[72,.5],[69,2],[72,1],[76,1],[79,1],[76,1],[77,4]]}],
+ deserto:[
+  {bpm:118,style:"synth",bass:[45,41,43,40,45,41,43,40],ch:[[69,72,76],[65,69,72],[67,71,74],[64,67,71],[69,72,76],[65,69,72],[67,71,74],[64,68,71]],mel:[[76,1.5],[72,.5],[69,2],[72,1.5],[69,.5],[65,2],[74,1.5],[71,.5],[67,2],[71,1],[67,1],[64,2],[76,1],[77,.5],[76,.5],[72,2],[81,3],[77,1],[79,1],[74,1],[71,1],[74,1],[76,4]]},
+  {bpm:124,style:"synth",bass:[38,34,36,38,38,34,36,33],ch:[[62,65,69],[62,65,70],[60,64,67],[62,65,69],[62,65,69],[62,65,70],[60,64,67],[61,64,69]],mel:[[74,1],[72,1],[69,2],[70,1.5],[74,.5],[77,2],[76,1],[72,1],[67,2],[69,4],[74,1],[77,1],[81,2],[82,1.5],[81,.5],[77,2],[79,1],[76,1],[72,2],[73,2],[76,2]]}]
+};
+Object.values(SONGS).flat().forEach(g=>{g.map={};let s=0;g.mel.forEach(([m,b])=>{g.map[s]=[m,b*4];s+=b*4});if(!g.ch)g.ch=g.bass.map(r=>[r+12,r+19,r+24])});
+const M={timer:null,step:0,next:0,idx:0,sd:.14,intense:false};
+const hz=m=>440*Math.pow(2,(m-69)/12), SN=[0,3,4,6,8,10,11,12,14];
+const kick=(t,g)=>osc(t,150,.22,"sine",g,45,musBus);
+function sched(g,s,t){const sd=M.sd,B=musBus,loop=s>=128,ls=s%128,bar=ls>>4,q=ls%16,root=g.bass[bar],ch=g.ch[bar],L=loop&&g.map[ls],d=L?L[1]*sd*.95:0;
+  if(g.style==="march"){
+    if(bar===7&&q>=8)nz(t,.07,.05+.012*(q-8),1800,"bandpass",B);else if(SN.includes(q))nz(t,.09,q%4?.07:.15,1900,"bandpass",B);
+    if(q%2===0)osc(t,hz(root),sd*1.7,"sawtooth",.13,0,B,320);
+    if(q===0)osc(t,hz(root)*1.4,.5,"sine",.4,hz(root),B);
+    if(q===8)osc(t,hz(root+7)*1.3,.4,"sine",.22,hz(root+7),B);
+    if(q===0)ch.forEach(m=>osc(t,hz(m),16*sd,"sawtooth",.028,0,B,900,.15));
+    if(L){const m=L[0];osc(t,hz(m)*1.004,d,"sawtooth",.05,0,B,1900,.04);osc(t,hz(m)*.996,d,"sawtooth",.05,0,B,1900,.04);osc(t,hz(m-12),d,"square",.02,0,B,1200,.04)}
+  }else if(g.style==="rock"){
+    if(q===0||q===6||q===8||(bar%2&&q===10))kick(t,.5);
+    if(q===4||q===12||(bar===7&&q>=12)){nz(t,.16,.22,1500,"bandpass",B);osc(t,190,.1,"triangle",.15,120,B)}
+    if(q%2===0)nz(t,.035,.06,8000,"highpass",B);
+    if(q%2===0)osc(t,hz(q===6||q===14?root+12:root),sd*1.8,"sawtooth",.15,0,B,420);
+    if([0,3,6,8,10,12,14].includes(q)){ch.forEach(m=>osc(t,hz(m-12),sd*1.5,"sawtooth",.032,0,B,1800));osc(t,hz(ch[0]-12),sd*1.5,"square",.02,0,B,1500)}
+    if(!loop&&q===0){osc(t,hz(ch[0]),16*sd,"square",.018,0,B,1400,.1);osc(t,hz(ch[1]),16*sd,"square",.014,0,B,1400,.1)}
+    if(L){const m=L[0];osc(t,hz(m)*1.005,d,"sawtooth",.05,0,B,2600,.02);osc(t,hz(m)*.995,d,"square",.035,0,B,2600,.02)}
+  }else{
+    if(q%4===0)kick(t,.45);
+    if(q===4||q===12){nz(t,.28,.2,1400,"bandpass",B);nz(t,.05,.2,5000,"highpass",B)}
+    nz(t,.025,q%2?.03:.05,8000,"highpass",B);
+    osc(t,hz(q%2?root+12:root),sd*.9,"sawtooth",.11,0,B,600);
+    if(q===0)ch.forEach(m=>osc(t,hz(m),16*sd,"sawtooth",.03,0,B,1300,.2));
+    if(!loop&&q%2===0)osc(t,hz(ch[(q/2)%3]+12),sd*1.5,"square",.025,0,B,2400);
+    if(L){const m=L[0];osc(t,hz(m)*1.004,d,"square",.04,0,B,3000,.02);osc(t,hz(m)*.996,d,"square",.04,0,B,3000,.02);osc(t,hz(m+12),d,"sine",.02,0,B)}
+  }
+  if(M.intense){nz(t,.03,.05,7000,"highpass",B);if(q%2)osc(t,hz(root+12),sd*.9,"sawtooth",.08,0,B,500)}}
+function startMusic(){if(M.timer||!ac())return;M.next=AC.currentTime+.15;
+  M.timer=setInterval(()=>{if(!AC||AC.state!=="running"||S.music===false||UA.urls.length)return;
+    const list=SONGS[scen()],g=list[M.idx%list.length];M.sd=60/g.bpm/4;
+    if(M.next<AC.currentTime)M.next=AC.currentTime+.1;
+    while(M.next<AC.currentTime+.3){sched(g,M.step,M.next);M.next+=M.sd;if(++M.step>=256){M.step=0;M.idx++;break}}},80)}
+/* Brani dell'utente scelti dal telefono: restano solo finché la pagina è aperta */
+const UA={el:null,urls:[],i:0};
+function userPlay(){if(!UA.urls.length)return;if(!UA.el){UA.el=new Audio();UA.el.volume=.6;UA.el.addEventListener("ended",()=>{UA.i=(UA.i+1)%UA.urls.length;userPlay()})}
+  UA.el.src=UA.urls[UA.i];if(S.music!==false){const p=UA.el.play();if(p&&p.catch)p.catch(()=>{})}}
+document.addEventListener("change",e=>{if(e.target.id!=="tracks")return;
+  const fs=[...e.target.files].filter(f=>(f.type||"").startsWith("audio")||/\.(mp3|m4a|wav|aac|ogg|flac)$/i.test(f.name));
+  UA.urls.forEach(u=>URL.revokeObjectURL(u));UA.urls=fs.map(f=>URL.createObjectURL(f)).sort(()=>Math.random()-.5);UA.i=0;
+  if(UA.urls.length){unlock();userPlay()}render()});
+document.addEventListener("visibilitychange",()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume()}catch(e){}});
+["pointerdown","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlock,true));
+
+/* ---------- FUMETTO ---------- */
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function star(){const n=14,p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n,r=i%2?33+rnd(7):50;p.push((50+r*Math.cos(a)).toFixed(1)+"% "+(50+r*Math.sin(a)).toFixed(1)+"%")}return"polygon("+p.join(",")+")"}
+function tapOrWait(ms){const fx=$("fx");return new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;fx.onclick=null;r()}};setTimeout(()=>{if(!done)fx.onclick=f},600);setTimeout(f,ms)})}
+async function comic(word,sub,col,ms){const fx=$("fx");
+  fx.innerHTML=`<div class="rays" style="--c:${col}"></div><div class="burst"><div class="st2" style="clip-path:${star()}"></div><div class="st" style="clip-path:${star()}"></div><span class="pow">${word}</span></div>${sub?`<div class="ban">${esc(sub)}</div>`:""}`;
+  fx.className="on";void fx.offsetWidth;fx.className="on shake";await tapOrWait(ms||1500);fx.className="";fx.innerHTML=""}
+async function duel(p,d,ad,atot,db){const fx=$("fx");busy=true;
+  fx.innerHTML=`<div class="half hl" style="${css(p)}"><span class="nm">${esc(p.name)}</span><span class="dd">${die(ad[0])}${die(ad[1])}</span><span class="tt">attacca con ${atot}</span></div>
+    <div class="half hr" style="${css(d)}"><span class="tt" id="fxt">difende${db?" con +"+db:""}</span><span class="dd">${die(0,"fx1")}${die(0,"fx2")}</span><span class="nm">${esc(d.name)}</span></div><div class="vs">VS</div>`;
+  fx.className="on";play("whoosh");await wait(420);play("slam");fx.classList.add("shake");await wait(750);
+  play("gunfire");const v=await rollAnim(["fx1","fx2"]);busy=true;$("fxt").textContent="difende con "+(v[0]+v[1]+db);await wait(1100);return v}
+
+/* ---------- STATO ---------- */
+function save(){try{localStorage.setItem("soldatini-v1",JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("soldatini-v1"));if(s&&s.v===1)return s}catch(e){}return null}
+const P=()=>S.players, cur=()=>S.players[S.cur];
+const css=p=>`--c:${COL[p.color].c};--ink:${COL[p.color].ink}`;
+const enemies=()=>P().map((p,i)=>i).filter(i=>i!==S.cur&&P()[i].alive);
+const score=p=>p.alive?p.soldiers+2*p.hearts+p.medals:p.medals;
+function newTurn(){return{ev:null,moveBonus:0,distBonus:0,distCap:0,truce:false,atk:0,battles:2,assaults:1,snipes:1,rolled:false,d:[0,0],moveN:0,dist:0,last:""}}
+
+function removeSoldier(i){const p=P()[i];p.soldiers=Math.max(0,p.soldiers-1);if(p.soldiers===0){p.alive=false;return true}return false}
+function checkEnd(){const al=P().filter(p=>p.alive);if(al.length<=1){S.screen="end";S.endWhy="conquista";play("victory");return true}return false}
+function nextTurn(){
+  if(checkEnd())return;
+  const n=P().length;let i=S.cur,wrap=false;
+  do{i=(i+1)%n;if(i===S.first)wrap=true}while(!P()[i].alive);
+  if(wrap)S.round++;
+  if(S.maxRounds&&S.round>S.maxRounds){S.round=S.maxRounds;S.screen="end";S.endWhy="punti";play("victory");return}
+  S.cur=i;S.phase="start";S.t=newTurn();play("drum");
+}
+
+/* ---------- EVENTI ---------- */
+const SFIDE=["Fai il saluto militare e grida «Agli ordini!»","Fai 5 saltelli sul posto come un paracadutista","Imita il rumore di un elicottero per 5 secondi","Marcia sul posto contando fino a 10","Striscia per terra come un soldato per un metro","Resta su una gamba sola per 10 secondi"];
+const EV={
+  rinforzi:{t:"Arrivano i rinforzi!",can:p=>p.soldiers<p.start,run(p){p.soldiers++},x:"Riprendi un tuo soldato catturato e mettilo accanto alla tua base."},
+  para:{t:"Lancio di paracadutisti",kind:"para",x:"Un aereo decolla dalla tua base e vola lontano. Il primo dado dice quanti paracadutisti si lanciano (da 1 a 3), il secondo come atterrano."},
+  tempesta:{t:"Tempesta di sabbia",run(p,t){t.distCap=1},x:"Non si vede niente! In questo turno i tuoi soldati si muovono al massimo di 1 matita."},
+  marcia:{t:"Marcia forzata",run(p,t){t.distBonus=1},x:"Gambe in spalla! In questo turno ogni soldato può fare 1 matita in più."},
+  tregua:{t:"Bandiera bianca",run(p,t){t.truce=true},x:"Tregua! In questo turno puoi muovere, ma niente battaglie e niente assalti."},
+  carica:{t:"Carica!",run(p,t){t.atk=1},x:"I tuoi soldati sono scatenati: +1 al dado in tutti i tuoi attacchi di questo turno."},
+  medico:{t:"Arriva il medico",can:p=>p.hearts<HEARTS,run(p){p.hearts++},x:"La tua base viene riparata: recuperi un cuore."},
+  furia:{t:"Furia in battaglia",run(p,t){t.battles=3},x:"In questo turno puoi fare 3 battaglie invece di 2."},
+  sfida:{t:"Sfida del Generale",kind:"sfida"},
+  artiglieria:{t:"Artiglieria a lunga gittata",kind:"strike",go:"Fuoco!",snd:"mortar",hits:s=>s>=11?2:s>=8?1:0,miss:"Mancato! Il colpo finisce nel fango.",x:"I cannoni della tua base sparano dove vuoi tu, anche dall'altra parte del campo. Con 8 o più catturi un soldato nemico, con 11 o 12 ne catturi due."},
+  carro:{t:"Arriva il carro armato!",veh:1,kind:"strike",go:"Spara!",snd:"tank",hits:(s,d)=>s>=6?(d?2:1):0,miss:"Mancato! Il carro armato torna all'hangar.",x:"Prendi il carro armato dall'hangar e mettilo accanto alla tua base. Fallo avanzare fino a 3 matite, poi spara a un nemico che riesce a vedere. Con 6 o più lo catturi; se i due dadi sono uguali ne catturi due."},
+  jet:{t:"Attacco del jet!",veh:1,kind:"strike",go:"Sgancia!",snd:"jet",hits:s=>s>=10?2:s>=7?1:0,miss:"Bombe nel vuoto! Il jet torna all'hangar.",x:"Fai volare il jet sopra il campo e scegli un punto. Con 7 o più catturi un soldato nemico lì vicino, con 10 o più ne catturi due."},
+  elicottero:{t:"Arriva l'elicottero!",veh:1,snd:"heli",x:"Prendi l'elicottero dall'hangar: carica fino a 3 tuoi soldati e portali in volo dove vuoi, ma non attaccati a una base nemica. Poi l'elicottero torna all'hangar."},
+  robot:{t:"Il robot scende in campo!",veh:1,snd:"robot",can:p=>!p.robot,run(p){p.robot=true},x:"Metti il robot davanti alla tua base. Fino al tuo prossimo turno la tua base non può essere assaltata e i tuoi soldati hanno +2 in difesa."}
+};
+function pickEvent(){const p=cur(),ids=Object.keys(EV).filter(k=>(!EV[k].veh||S.mezzi!==false)&&(!EV[k].can||EV[k].can(p)));ids.push(...ids.filter(k=>EV[k].veh));const id=ids[rnd(ids.length)],e=EV[id];
+  S.t.ev={id,roll:0,hit:false,done:false,sfida:id==="sfida"?SFIDE[rnd(SFIDE.length)]:""};if(e.run)e.run(p,S.t);}
+
+/* ---------- DADI ---------- */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const ORI={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+const FACES=[1,2,3,4,5,6].map(v=>{let h="";for(let i=0;i<9;i++)h+=`<i class="${PIPS[v].includes(i)?"p":""}"></i>`;return`<div class="f f${v}">${h}</div>`}).join("");
+const tf=(v,x=0,y=0,z=0)=>`rotateX(${ORI[v][0]+x}deg) rotateY(${ORI[v][1]+y}deg) rotateZ(${z}deg)`;
+const dbl=x=>!!x&&x[0]===x[1];
+function die(v,id){return`<div class="d3" id="${id||""}"><div class="tilt"><div class="cube ${v?"":"idle"}" style="${v?"transform:"+tf(v):""}">${FACES}</div></div></div>`}
+/* Il dado ruota in 3D e si ferma per costruzione sulla faccia estratta: quello che si vede è sempre il risultato vero */
+function rollAnim(ids){return new Promise(res=>{busy=true;play("dice");const fin=ids.map(d6);
+  ids.forEach((id,j)=>{const el=$(id);if(!el)return;const c=el.querySelector(".cube");c.classList.remove("idle");
+    c.style.transition="none";c.style.transform=tf(fin[j],-720-360*rnd(2),(j%2?1:-1)*(720+360*rnd(2)),-360);void c.offsetWidth;
+    c.style.transition=`transform ${1+j*.2}s cubic-bezier(.2,.7,.25,1)`;c.style.transform=tf(fin[j]);el.classList.add("hop")});
+  setTimeout(()=>{busy=false;res(fin)},1100+ids.length*200)})}
+
+/* ---------- SCHERMATE ---------- */
+function vSetup(){const s=S.setup;let h=`<div class="card setup"><h2>Nuova partita</h2>
+  <div class="field"><h3>Quanti giocatori?</h3><div class="seg"><button class="${s.n==2?"on":""}" data-a="setN" data-v="2">2 giocatori</button><button class="${s.n==3?"on":""}" data-a="setN" data-v="3">3 giocatori</button></div></div>`;
+  h+=`<div class="field"><h3>Scenario e colonna sonora</h3><div class="scn">${Object.keys(SC).map(k=>`<button class="${scen()==k?"on":""}" data-a="scen" data-v="${k}"><b>${SC[k].n}</b><span>${SC[k].m}</span></button>`).join("")}</div>
+    ${UA.urls.length?`<p class="note">In sottofondo ${UA.urls.length==1?"c'è 1 brano tuo":"ci sono "+UA.urls.length+" brani tuoi"}, al posto della musica dello scenario.</p><button class="tool dk" data-a="noTracks">Torna alla musica dello scenario</button>`
+    :`<label class="tool dk" for="tracks">Oppure usa i tuoi brani dal telefono</label><input type="file" id="tracks" accept="audio/*" multiple style="position:absolute;opacity:0;width:1px;height:1px">`}</div>`;
+  for(let i=0;i<s.n;i++){const p=s.players[i];h+=`<div class="prow" style="--c:${COL[p.color].c}"><h3>Generale ${i+1}</h3>
+    <input type="text" id="pn${i}" data-name="${i}" maxlength="14" placeholder="Nome (es. ${COL[p.color].n})" value="${esc(p.name)}">
+    <div class="sw">${Object.keys(COL).map(k=>`<button aria-label="${COL[k].n}" class="${p.color==k?"on":""}" style="--c:${COL[k].c}" data-a="setCol" data-v="${i}:${k}"></button>`).join("")}<span class="note">esercito dei ${COL[p.color].n}</span></div>
+    <button class="chk ${p.junior?"on":""}" data-a="junior" data-v="${i}"><i>${p.junior?"✓":""}</i>Giovane generale: vince i pareggi</button></div>`}
+  h+=`<div class="field"><h3>Soldati per esercito</h3><div class="step"><button data-a="sold" data-v="-1" aria-label="meno">−</button><b>${s.soldiers}</b><button data-a="sold" data-v="1" aria-label="più">+</button><span class="note">contateli: tutti uguali!</span></div></div>
+  <div class="field"><h3>Armi speciali</h3>
+    <button class="chk ${s.cecchini!==false?"on":""}" data-a="opt" data-v="cecchini"><i>${s.cecchini!==false?"✓":""}</i>Tiratori scelti: i soldatini sdraiati sparano da lontano</button>
+    <button class="chk ${s.mezzi!==false?"on":""}" data-a="opt" data-v="mezzi"><i>${s.mezzi!==false?"✓":""}</i>Mezzi a sorpresa: carro armato, robot, elicottero e jet</button></div>
+  <div class="field"><h3>Durata</h3><div class="seg">${[[6,"Breve"],[10,"Media"],[0,"Fino alla fine"]].map(([v,l])=>`<button class="${s.rounds==v?"on":""}" data-a="setR" data-v="${v}">${l}</button>`).join("")}</div>
+  <p class="note">${s.rounds?`${s.rounds} giri, poi vince chi ha più punti.`:"Si gioca finché resta un solo esercito."}</p></div>
+  <button class="btn" data-a="toPrep">Prepara il campo</button></div>`;
+  return h}
+
+function vPrep(){return`<div class="card"><h2>Preparate il campo</h2><ol>
+  <li><b>Il campo:</b> un tappeto, un tavolo o il pavimento. Mettete libri, cuscini e scatole: sono colline e ripari.</li>
+  <li><b>La base:</b> ogni generale sceglie un angolo e ci mette la sua base (un bicchiere, una scatolina, un tappo). Ogni base ha ${HEARTS} cuori.</li>
+  <li><b>I soldati:</b> schierate i vostri ${S.setup.soldiers} soldati vicino alla base, a non più di una matita di distanza.</li>
+  <li><b>La matita:</b> prendete una matita o una penna. È il vostro metro, uguale per tutti: le distanze si contano in matite.</li>
+  <li><b>La prigione:</b> una scatola dove finiscono i soldati catturati.</li>
+  ${S.setup.mezzi!==false?"<li><b>L'hangar:</b> mettete carro armato, robot, elicottero e jet fuori dal campo. Arriveranno a sorpresa.</li>":""}
+  ${S.setup.cecchini!==false?"<li><b>I tiratori scelti:</b> sono i soldatini sdraiati. Piazzateli bene: sparano fino a 4 matite.</li>":""}</ol>
+  <p class="note">Il telefono fa da arbitro: passatelo a chi è di turno.</p>
+  <button class="btn" data-a="go">Si comincia!</button><button class="btn sec" data-a="back">Torna indietro</button></div>`}
+
+function board(){return`<div class="giro">${SC[scen()].n} · Giro ${S.round}${S.maxRounds?" di "+S.maxRounds:""}</div><div class="sb">${P().map((p,i)=>`<div class="pl ${i==S.cur?"cur":""} ${p.alive?"":"dead"}" style="${css(p)}"><b>${esc(p.name)}</b><span class="n">${p.soldiers} <small>soldati</small></span><span class="h">${"♥".repeat(p.hearts)}${"♡".repeat(HEARTS-p.hearts)} ★${p.medals}${p.robot?" · robot":""}</span></div>`).join("")}</div>`}
+const band=(k,t)=>`<div class="band" style="${css(cur())}"><h3>${k}</h3><h2>${t}</h2></div>`;
+
+function vGame(){const p=cur(),t=S.t;let c="";
+  if(S.phase==="start"){c=band("Tocca a",esc(p.name))+`<p class="big">Passate il telefono a ${esc(p.name)}, generale dei ${COL[p.color].n}.</p><button class="btn" data-a="begin">Inizia il turno</button>`}
+  else if(S.phase==="event"){const e=EV[t.ev.id];c=band("Evento a sorpresa",e.t)+`<span class="stamp">Top secret</span>`;
+    if(e.kind==="sfida"){c+=`<p class="big">${t.ev.sfida}.</p><p class="note">Se ci riesci, in questo turno muovi 2 soldati in più.</p><div class="row"><button class="btn" data-a="sfidaOk">Fatto!</button><button class="btn sec" data-a="evOk">Passo</button></div>`}
+    else if(e.kind==="para"){const C2=t.ev.dd||[0,0];c+=`<p class="big">${e.x}</p><div class="dice"><div class="dbox"><span class="lbl">Quanti</span>${die(C2[0],"d1")}</div><div class="dbox"><span class="lbl">Atterraggio</span>${die(C2[1],"d2")}</div></div>`;
+      if(!t.ev.roll)c+=`<button class="btn" data-a="paraRoll">Decollo!</button>`;
+      else c+=`<p class="res ${t.ev.hit?"win":"bad"}">${t.ev.hit?"Atterraggio perfetto!":"Vento forte!"}</p><p class="big">${esc(t.last)}</p><button class="btn" data-a="evOk">Avanti</button>`}
+    else if(e.kind==="strike"){const C2=t.ev.dd||[0,0];c+=`<p class="big">${e.x}</p><div class="dice">${die(C2[0],"d1")}${die(C2[1],"d2")}</div>`;
+      if(!t.ev.roll)c+=`<button class="btn" data-a="fire">${e.go}</button>`;
+      else if(t.ev.hit&&!t.ev.done)c+=`<p class="res win">${t.ev.hits>1?"Doppio centro!":"Centro!"} Chi colpisci?</p><div class="row">${enemies().map(i=>`<button class="btn" style="background:${COL[P()[i].color].c};color:${COL[P()[i].color].ink}" data-a="cannonHit" data-v="${i}">${esc(P()[i].name)}</button>`).join("")}</div>`;
+      else c+=`<p class="res ${t.ev.hit?"win":"bad"}">${esc(t.last)}</p><button class="btn" data-a="evOk">Avanti</button>`}
+    else c+=`<p class="big">${e.x}</p><button class="btn" data-a="evOk">Avanti</button>`}
+  else if(S.phase==="orders"){c=band("Ordini di marcia",esc(p.name));
+    if(!t.rolled)c+=`<div class="dice"><div class="dbox"><span class="lbl">Quanti soldati</span>${die(0,"d1")}</div><div class="dbox"><span class="lbl">Quanto lontano</span>${die(0,"d2")}</div></div><button class="btn" data-a="roll">Lancia i dadi</button>`;
+    else c+=`<div class="dice"><div class="dbox"><span class="lbl">Quanti soldati</span>${die(t.d[0],"d1")}</div><div class="dbox"><span class="lbl">Quanto lontano</span>${die(t.d[1],"d2")}</div></div>
+      <div class="ord"><div><b>${t.moveN}</b><span>soldati da muovere</span></div><div><b>${t.dist}</b><span>${t.dist==1?"matita":"matite"} ciascuno</span></div></div>
+      <p class="note">Muovi fino a ${t.moveN} soldati diversi. Non si passa attraverso gli ostacoli: bisogna girarci intorno.</p><button class="btn" data-a="moved">Ho mosso</button>`}
+  else if(S.phase==="action"){c=band("Cosa fai adesso?",esc(p.name));
+    if(t.last)c+=`<p class="note">${esc(t.last)}</p>`;
+    if(t.truce)c+=`<p class="big">C'è la tregua: in questo turno non si combatte.</p>`;
+    else c+=`<button class="btn" data-a="battle" ${t.battles<1?"disabled":""}>Battaglia!<small>Se un tuo soldato è a meno di 1 matita da un nemico e lo vede · ne restano ${t.battles}</small></button>
+      ${S.cecchini!==false?`<button class="btn dark" data-a="snipe" ${t.snipes<1?"disabled":""}>Tiro scelto<small>Se un tuo tiratore sdraiato vede un nemico entro 4 matite · ne resta ${t.snipes||0}</small></button>`:""}
+      <button class="btn dark" data-a="assault" ${t.assaults<1?"disabled":""}>Assalto alla base<small>Se un tuo soldato tocca una base nemica · ne resta ${t.assaults}</small></button>`;
+    c+=`<button class="btn sec" data-a="endTurn">Fine turno</button>`}
+  else if(S.phase==="battle"){const b=S.b;c=band("Battaglia",esc(p.name)+" attacca");
+    if(b.def==null)c+=`<p class="big">Chi attacchi?</p><div class="row">${enemies().map(i=>`<button class="btn" style="background:${COL[P()[i].color].c};color:${COL[P()[i].color].ink}" data-a="bDef" data-v="${i}">${esc(P()[i].name)}</button>`).join("")}</div><button class="btn sec" data-a="cancel">Annulla</button>`;
+    else{const d=P()[b.def],lock=b.a?"disabled":"";
+      const na=b.na||1,nd=b.nd||1,ab=(na-1)+t.atk, db=(nd-1)+(b.cover?1:0)+(d.robot?2:0);
+      if(!b.a)c+=`<div class="adj"><b>Soldati che attaccano</b><div class="step"><button data-a="bNum" data-v="na:-1" aria-label="meno">−</button><b>${na}</b><button data-a="bNum" data-v="na:1" aria-label="più">+</button></div></div>
+        <div class="adj"><b>Soldati che difendono</b><div class="step"><button data-a="bNum" data-v="nd:-1" aria-label="meno">−</button><b>${nd}</b><button data-a="bNum" data-v="nd:1" aria-label="più">+</button></div></div>
+        <p class="note">Contano i soldati a meno di 1 matita dalla mischia, al massimo 3 per parte. Ogni soldato in più dà +1.${d.robot?" Il robot dà +2 alla difesa.":""}</p>
+        <button class="chk ${b.cover?"on":""}" data-a="bTog" data-v="cover"><i>${b.cover?"✓":""}</i>I difensori sono al riparo dietro un ostacolo (+1)</button>`;
+      else c+=`<p class="note">${na} contro ${nd}${b.cover?", difensori al riparo":""}${d.robot?", con il robot di guardia":""}.</p>`;
+      const A2=b.ad||[0,0],D2=b.dd||[0,0];c+=`<div class="dice col">
+        <button class="dbox ${!b.a?"tap":""}" style="${css(p)}" data-a="bRollA" ${lock}><span class="lbl">${esc(p.name)} attacca</span><span class="dd">${die(A2[0],"a1")}${die(A2[1],"a2")}</span><span class="tot">${b.a?(ab?`${b.a}+${ab} = ${b.a+ab}`:b.a):"Tocca per lanciare!"}</span></button>
+        <button class="dbox ${b.a&&!b.d?"tap":(!b.a?"wait":"")}" style="${css(d)}" data-a="bRollD"><span class="lbl">${esc(d.name)} difende</span><span class="dd">${die(D2[0],"e1")}${die(D2[1],"e2")}</span><span class="tot">${b.d?(db?`${b.d}+${db} = ${b.d+db}`:b.d):(b.a?"Tocca per lanciare!":"Aspetta")}</span></button></div>`;
+      if(b.done)c+=`<p class="res ${b.cls}">${esc(b.title)}</p><p class="big">${esc(b.msg)}</p><button class="btn" data-a="bEnd">Avanti</button>`;
+      else if(!b.a)c+=`<button class="btn sec" data-a="cancel">Annulla</button>`}}
+  else if(S.phase==="assault"){const a=S.as;c=band("Assalto alla base",esc(p.name));
+    if(a.def==null)c+=`<p class="big">Quale base assalti?</p><div class="row">${(a.tg||enemies()).map(i=>`<button class="btn" style="background:${COL[P()[i].color].c};color:${COL[P()[i].color].ink}" data-a="aDef" data-v="${i}">${esc(P()[i].name)}</button>`).join("")}</div><button class="btn sec" data-a="cancel">Annulla</button>`;
+    else{const A3=a.dd||[0,0];c+=`<p class="note">Con 7 o più la base di ${esc(P()[a.def].name)} perde un cuore. Con 6 o meno il tuo soldato viene catturato.</p><div class="dice">${die(A3[0],"d1")}${die(A3[1],"d2")}</div>`;
+      if(!a.roll)c+=`<button class="btn" data-a="aRoll">All'assalto!</button><button class="btn sec" data-a="cancel">Annulla</button>`;
+      else c+=`<p class="res ${a.cls}">${esc(a.title)}</p><p class="big">${esc(a.msg)}</p><button class="btn" data-a="aEnd">Avanti</button>`}}
+  else if(S.phase==="snipe"){const s=S.sn;c=band("Tiro scelto",esc(p.name));
+    if(s.def==null)c+=`<p class="big">A chi spari?</p><div class="row">${enemies().map(i=>`<button class="btn" style="background:${COL[P()[i].color].c};color:${COL[P()[i].color].ink}" data-a="sDef" data-v="${i}">${esc(P()[i].name)}</button>`).join("")}</div><button class="btn sec" data-a="cancel">Annulla</button>`;
+    else{const A3=s.dd||[0,0];c+=`<p class="note">Il tuo tiratore sdraiato mira a un soldato di ${esc(P()[s.def].name)} entro 4 matite. Colpisce con ${s.cover?10:8} o più.</p>`;
+      if(!s.roll)c+=`<button class="chk ${s.cover?"on":""}" data-a="sTog"><i>${s.cover?"✓":""}</i>Il bersaglio è al riparo: serve 10 invece di 8</button>`;
+      c+=`<div class="dice">${die(A3[0],"d1")}${die(A3[1],"d2")}</div>`;
+      if(!s.roll)c+=`<button class="btn" data-a="sRoll">Mira… fuoco!</button><button class="btn sec" data-a="cancel">Annulla</button>`;
+      else c+=`<p class="res ${s.cls}">${esc(s.title)}</p><p class="big">${esc(s.msg)}</p><button class="btn" data-a="aEnd">Avanti</button>`}}
+  return`<div class="game"><div class="gb">${board()}</div><div class="card stage">${c}</div><div class="row gt"><button class="tool" data-a="fix">Correggi i conti</button><button class="tool" data-a="askNew">Nuova partita</button></div></div>`}
+
+function vEnd(){const r=P().map((p,i)=>({p,s:score(p)})).sort((a,b)=>b.s-a.s);const top=r[0].s,win=r.filter(x=>x.s===top);
+  const title=S.endWhy==="conquista"?`${esc(P().find(p=>p.alive)?.name||r[0].p.name)} ha conquistato il campo!`:(win.length>1?"Pareggio tra generali!":`Vince ${esc(win[0].p.name)}!`);
+  return`<div class="card"><span class="stamp">Missione compiuta</span><h2>${title}</h2>
+  ${r.map((x,i)=>`<div class="rank" style="${css(x.p)}"><span>${i+1}. ${esc(x.p.name)}</span><span style="font-weight:500;font-size:14px">${x.p.soldiers} soldati · ${x.p.hearts} cuori · ${x.p.medals} medaglie</span><b>${x.s}</b></div>`).join("")}
+  <p class="note">Punti: 1 per ogni soldato rimasto, 2 per ogni cuore della base, 1 per ogni medaglia.</p>
+  <button class="btn" data-a="rematch">Rivincita</button><button class="btn sec" data-a="newGame">Cambia giocatori</button></div>`}
+
+function render(){
+  $("snd").textContent=S.mute?"Effetti no":"Effetti sì";$("mus").textContent=S.music===false?"Musica no":"Musica sì";
+  document.documentElement.style.setProperty("--campo",SC[scen()].bg);
+  M.intense=S.screen==="game"&&(S.phase==="battle"||S.phase==="assault"||S.phase==="snipe");
+  $("app").innerHTML=S.screen==="setup"?vSetup():S.screen==="prep"?vPrep():S.screen==="end"?vEnd():vGame();
+  save();
+}
+function modal(h){$("mbody").innerHTML=h;$("modal").classList.add("on")}
+function closeModal(){$("modal").classList.remove("on")}
+function confetti(){const cs=Object.values(COL).map(c=>c.c).concat("#dba63e");for(let i=0;i<40;i++){const e=document.createElement("i");e.className="conf";e.style.left=rnd(100)+"%";e.style.background=cs[rnd(cs.length)];e.style.animationDelay=(Math.random()*1.2)+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),4500)}}
+
+const RULES=`<h2>Regole in breve</h2>
+<h3>Il turno</h3><ol><li>L'arbitro lancia due dadi: quanti soldati puoi muovere e di quante matite.</li><li>Muovi i soldati. Si gira intorno agli ostacoli.</li><li>Puoi fare fino a 2 battaglie, 1 tiro scelto e 1 assalto alla base.</li><li>Passa il telefono al prossimo generale.</li></ol>
+<h3>Battaglia</h3><ul><li>Puoi attaccare se un tuo soldato è a meno di 1 matita da un nemico e riesce a vederlo.</li><li>Dite quanti soldati partecipano per parte (da 1 a 3): contano quelli a meno di 1 matita dalla mischia. Ogni soldato in più dà +1.</li><li>Chi attacca e chi difende lanciano due dadi e li sommano: vince il totale più alto. Chi perde manda un soldato in prigione.</li><li>Vittoria schiacciante: chi perde di 4 punti o più, e aveva almeno 2 soldati nella mischia, ne perde due.</li><li>+1 alla difesa se i soldati sono al riparo.</li><li>Pareggio: tutti arretrano di 1 matita. Il giovane generale vince i pareggi.</li><li>Se vinci con una coppia (due dadi uguali) guadagni una medaglia.</li></ul>
+<h3>Tiratori scelti</h3><ul><li>I soldatini sdraiati sono tiratori scelti. Una volta per turno uno di loro può sparare a un nemico che vede entro 4 matite.</li><li>Due dadi: colpisce con 8 o più, con 10 o più se il bersaglio è al riparo. Se sbaglia non succede niente.</li></ul>
+<h3>Assalto alla base</h3><ul><li>Serve un tuo soldato che tocca la base nemica.</li><li>Lancia due dadi: con 7 o più la base perde un cuore e guadagni una medaglia, e il tuo eroe torna alla tua base. Con 6 o meno viene catturato.</li></ul>
+<h3>Eventi a sorpresa</h3><p>Dal secondo giro, circa un turno su due inizia con un evento: rinforzi, tempeste, sfide del Generale, artiglieria a lunga gittata e lanci di paracadutisti.</p>
+<h3>Mezzi speciali</h3><ul><li>Carro armato, robot, elicottero e jet aspettano nell'hangar, fuori dal campo. Arrivano a sorpresa a chi è di turno e poi tornano all'hangar.</li><li><b>Carro armato:</b> avanza fino a 3 matite e spara. Con 6 o più cattura un soldato, due se i dadi sono uguali.</li><li><b>Jet:</b> bombarda un punto del campo. Con 7 o più cattura un soldato, con 10 o più due.</li><li><b>Elicottero:</b> trasporta fino a 3 tuoi soldati dove vuoi.</li><li><b>Robot:</b> fa la guardia fino al tuo prossimo turno. La tua base non può essere assaltata e i tuoi soldati hanno +2 in difesa.</li></ul>
+<h3>Chi vince</h3><ul><li>Un esercito è sconfitto se resta senza soldati o se la sua base perde tutti i cuori.</li><li>Vince l'ultimo rimasto. Se i giri finiscono prima, vince chi ha più punti: 1 per soldato, 2 per cuore, 1 per medaglia.</li></ul>
+<button class="btn" data-a="close">Ho capito</button>`;
+
+/* ---------- AZIONI ---------- */
+const A={
+  mute(){S.mute=!S.mute;applyVol();render();play("click")},
+  music(){S.music=S.music===false;applyVol();render()},
+  scen(v){S.setup.scen=v;M.step=0;M.idx=0;render();play("click")},
+  noTracks(){if(UA.el)UA.el.pause();UA.urls.forEach(u=>URL.revokeObjectURL(u));UA.urls=[];render()},
+  rules(){modal(RULES)},
+  close(){closeModal()},
+  setN(v){S.setup.n=+v;render()},
+  setR(v){S.setup.rounds=+v;render()},
+  opt(v){S.setup[v]=S.setup[v]===false;play("click");render()},
+  sold(v){S.setup.soldiers=Math.min(40,Math.max(4,S.setup.soldiers+ +v));render()},
+  junior(v){const p=S.setup.players[+v];p.junior=!p.junior;render()},
+  setCol(v){const[i,k]=v.split(":"),ps=S.setup.players,me=ps[+i],o=ps.find(p=>p.color===k);if(o&&o!==me)o.color=me.color;me.color=k;render()},
+  toPrep(){S.screen="prep";render();play("bugle")},
+  back(){S.screen="setup";render()},
+  go(){const s=S.setup;S.mezzi=s.mezzi!==false;S.cecchini=s.cecchini!==false;S.players=s.players.slice(0,s.n).map(p=>({name:(p.name||"").trim()||COL[p.color].n,color:p.color,junior:p.junior,soldiers:s.soldiers,start:s.soldiers,hearts:HEARTS,medals:0,alive:true}));
+    S.maxRounds=s.rounds;S.round=1;S.cur=S.first=rnd(s.n);S.phase="start";S.t=newTurn();S.screen="game";render();play("drum")},
+  begin(){S.t=newTurn();cur().robot=false;if(S.round>=2&&Math.random()<.5){pickEvent();S.phase="event";play("event");const E=EV[S.t.ev.id];if(E.snd&&E.kind!=="strike")setTimeout(()=>play(E.snd),500)}else{S.phase="orders";play("click")}render()},
+  evOk(){S.phase="orders";S.t.last="";render()},
+  sfidaOk(){S.t.moveBonus=2;S.phase="orders";play("win");render()},
+  async fire(){const v=await rollAnim(["d1","d2"]);const t=S.t,e=t.ev,E=EV[e.id];e.dd=v;e.roll=v[0]+v[1];e.hits=E.hits(e.roll,v[0]===v[1]);e.hit=e.hits>0;
+    play(E.snd);if(e.hit)setTimeout(()=>play("bigboom"),900);
+    if(!calm){busy=true;await comic(e.hit?(e.hits>1?"KABOOM!":"BOOM!"):"SPLASH!",e.hit?(e.hits>1?"Doppio centro!":"Centro!"):"Mancato!",COL[cur().color].c,1900);busy=false}
+    if(e.hit){const en=enemies();if(en.length===1){return A.cannonHit(en[0])}}
+    else{e.done=true;t.last=E.miss;play("lose")}render()},
+  cannonHit(v){const i=+v,e=S.t.ev,q=P()[i],n=Math.min(e.hits||1,q.soldiers);let out=false;for(let k=0;k<n;k++)out=removeSoldier(i);e.done=true;
+    S.t.last=(n===1?`Centro! Un soldato di ${q.name} va in prigione.`:`Doppio centro! Due soldati di ${q.name} vanno in prigione.`)+(out?` ${q.name} non ha più soldati!`:"")+(EV[e.id].veh?" Il mezzo torna all'hangar.":"");
+    if(checkEnd()){render();confetti();return}render()},
+  async paraRoll(){const v=await rollAnim(["d1","d2"]);const e=S.t.ev,n=Math.min(Math.ceil(v[0]/2),cur().soldiers);e.dd=v;e.roll=v[0]+v[1];e.hit=v[1]>=3;e.done=true;play("plane");
+    S.t.last=`${n===1?"Si lancia 1 paracadutista":"Si lanciano "+n+" paracadutisti"}: ${n===1?"prendilo":"prendili"} tra i soldati vicini alla tua base. `+(e.hit?"Atterraggio perfetto: mettili dove vuoi sul campo, ma non attaccati a una base nemica.":"Vento forte! Scegli tu dove lanciarli, poi un avversario sposta ogni paracadutista di 1 matita.");
+    if(!calm){busy=true;await comic(e.hit?"WHOOSH!":"WOOOH!",e.hit?"Atterraggio perfetto!":"Vento forte!",COL[cur().color].c,1700);busy=false}
+    render()},
+  async roll(){const v=await rollAnim(["d1","d2"]),t=S.t;t.d=v;t.moveN=v[0]+t.moveBonus;t.dist=Math.ceil(v[1]/2)+t.distBonus;if(t.distCap)t.dist=Math.min(t.dist,t.distCap);t.rolled=true;render()},
+  moved(){S.phase="action";play("click");render()},
+  battle(){const en=enemies();S.b={def:en.length===1?en[0]:null,cover:false,na:1,nd:1,a:0,d:0,done:false};S.phase="battle";play("charge");render()},
+  bDef(v){S.b.def=+v;render()},
+  bTog(v){if(S.b.a)return;S.b[v]=!S.b[v];play("click");render()},
+  bNum(v){const b=S.b;if(b.a)return;const[k,d]=v.split(":"),who=k==="na"?cur():P()[b.def];b[k]=Math.max(1,Math.min(3,who.soldiers,(b[k]||1)+ +d));play("click");render()},
+  cancel(){S.phase="action";render()},
+  async bRollA(){if(S.b.a)return;play("gunfire");const v=await rollAnim(["a1","a2"]);S.b.ad=v;S.b.a=v[0]+v[1];render()},
+  async bRollD(){const b=S.b;if(!b.a||b.d)return;const p=cur(),d=P()[b.def];let snd,word,col;
+    const na=b.na||1,nd=b.nd||1,ta=b.a+(na-1)+S.t.atk,db=(nd-1)+(b.cover?1:0)+(d.robot?2:0);
+    const v=calm?await rollAnim(["e1","e2"]):await duel(p,d,b.ad||[0,0],ta,db);b.dd=v;b.d=v[0]+v[1];
+    const td=b.d+db;let w=ta>td?"a":td>ta?"d":"";
+    if(!w&&p.junior!==d.junior)w=p.junior?"a":"d";
+    const big=Math.abs(ta-td)>=4,lose=(i,n)=>{const q=P()[i],k=Math.min(big&&n>=2?2:1,q.soldiers);let out=false;for(let x=0;x<k;x++)out=removeSoldier(i);
+      return(k===2?`Vittoria schiacciante: due soldati di ${q.name} vanno in prigione.`:`Un soldato di ${q.name} va in prigione.`)+(out?` L'esercito di ${q.name} è sconfitto!`:"")};
+    if(w==="a"){b.title=`Vince ${p.name}!`;b.cls="win";b.msg=lose(b.def,nd);
+      if(dbl(b.ad)){p.medals++;b.msg+=" Colpo da maestro con una coppia: una medaglia!"}snd=dbl(b.ad)||big?"bigboom":"boom";word=["KABOOM!","BANG!","KA-POW!","BAM!"][rnd(4)];col=COL[p.color].c}
+    else if(w==="d"){b.title=`${d.name} respinge l'attacco!`;b.cls="bad";b.msg=lose(S.cur,na);
+      if(dbl(b.dd)){d.medals++;b.msg+=` Difesa eroica con una coppia: medaglia a ${d.name}!`}snd="clang";word=["CLANG!","SBAM!","BONK!"][rnd(3)];col=COL[d.color].c}
+    else{b.title="Pareggio!";b.cls="";b.msg="Nessuno cade: tutti i soldati della mischia arretrano di 1 matita.";snd="tie";word="BOING!";col="#dba63e"}
+    b.done=true;S.t.battles--;S.t.last=b.title+" "+b.msg;play(snd);
+    if(!calm){busy=true;setTimeout(()=>play(w==="a"?"win":w==="d"?"lose":"click"),500);await comic(word,b.title,col,2600);busy=false}
+    render()},
+  bEnd(){if(checkEnd()){render();confetti();return}if(!cur().alive){nextTurn()}else S.phase="action";render();if(S.screen==="end")confetti()},
+  assault(){const tg=enemies().filter(i=>!P()[i].robot);if(!tg.length){S.t.last="Il robot fa la guardia: per ora quella base non si può assaltare.";play("robot");render();return}
+    S.as={def:tg.length===1?tg[0]:null,tg,roll:0};S.phase="assault";play("charge");render()},
+  snipe(){const en=enemies();S.sn={def:en.length===1?en[0]:null,cover:false,roll:0};S.phase="snipe";play("click");render()},
+  sDef(v){S.sn.def=+v;render()},
+  sTog(){if(S.sn.roll)return;S.sn.cover=!S.sn.cover;play("click");render()},
+  async sRoll(){const s=S.sn;if(s.roll)return;const v=await rollAnim(["d1","d2"]);s.dd=v;s.roll=v[0]+v[1];const p=cur(),d=P()[s.def],hit=s.roll>=(s.cover?10:8);play("snipe");
+    if(hit){const out=removeSoldier(s.def);s.cls="win";s.title="Bersaglio colpito!";s.msg=`Il soldato di ${d.name} va in prigione.`;if(v[0]===v[1]){p.medals++;s.msg+=" Tiro perfetto con una coppia: una medaglia!"}if(out)s.msg+=` L'esercito di ${d.name} è sconfitto!`}
+    else{s.cls="bad";s.title="Mancato!";s.msg="Il colpo passa a un soffio. Il tiratore resta nascosto."}
+    S.t.snipes--;S.t.last=s.title+" "+s.msg;
+    if(!calm){busy=true;if(hit)setTimeout(()=>play("win"),600);await comic(hit?"BANG!":"FIUUU!",s.title,COL[(hit?p:d).color].c,1900);busy=false}
+    render()},
+  aDef(v){S.as.def=+v;render()},
+  async aRoll(){const a=S.as;if(a.roll)return;const v2=await rollAnim(["d1","d2"]);a.dd=v2;const v=a.roll=v2[0]+v2[1];const p=cur(),d=P()[a.def];
+    if(v>=7){d.hearts--;p.medals++;a.cls="win";a.title="Base colpita!";a.msg=`La base di ${d.name} perde un cuore. Medaglia a ${p.name}: il suo eroe torna alla propria base.`;
+      if(d.hearts<=0){d.alive=false;d.hearts=0;a.msg=`La base di ${d.name} è conquistata! Il suo esercito si arrende.`}play("mortar");setTimeout(()=>play("hit"),900);setTimeout(()=>play("win"),2200)}
+    else{const out=removeSoldier(S.cur);a.cls="bad";a.title="Assalto fallito!";a.msg=`Le guardie catturano il soldato di ${p.name}.`+(out?` L'esercito di ${p.name} è sconfitto!`:"");play("lose")}
+    S.t.assaults--;S.t.last=a.title+" "+a.msg;
+    if(!calm){busy=true;await comic(v>=7?"BOOM!":"OUCH!",a.title,COL[(v>=7?p:d).color].c,1900);busy=false}
+    render()},
+  aEnd(){A.bEnd()},
+  endTurn(){nextTurn();render();if(S.screen==="end")confetti()},
+  rematch(){S.screen="prep";render();play("bugle")},
+  newGame(){closeModal();S.screen="setup";render()},
+  askNew(){modal(`<h2>Nuova partita?</h2><p class="big">La partita in corso verrà chiusa.</p><div class="row"><button class="btn" data-a="newGame">Sì, ricomincia</button><button class="btn sec" data-a="close">No, continua</button></div>`)},
+  fix(){modal(`<h2>Correggi i conti</h2><p class="note">Se i numeri non tornano con i soldati sul campo, sistemali qui.</p>${P().map((p,i)=>`
+    <div class="adj"><b>${esc(p.name)}</b><div class="step"><button data-a="adj" data-v="${i}:soldiers:-1">−</button><b>${p.soldiers}</b><button data-a="adj" data-v="${i}:soldiers:1">+</button><span class="note">soldati</span></div></div>
+    <div class="adj"><span></span><div class="step"><button data-a="adj" data-v="${i}:hearts:-1">−</button><b>${p.hearts}</b><button data-a="adj" data-v="${i}:hearts:1">+</button><span class="note">cuori</span></div></div>`).join("")}<button class="btn" data-a="fixEnd">Fatto</button>`)},
+  adj(v){const[i,k,d]=v.split(":"),p=P()[+i];p[k]=Math.max(0,Math.min(k==="hearts"?HEARTS:60,p[k]+ +d));p.alive=p.soldiers>0&&p.hearts>0;save();A.fix()},
+  fixEnd(){closeModal();if(S.screen==="game"){if(checkEnd()){render();confetti();return}if(!cur().alive)nextTurn()}render()}
+};
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||busy||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v)});
+document.addEventListener("input",e=>{const i=e.target.dataset&&e.target.dataset.name;if(i!=null&&S.screen==="setup"){S.setup.players[+i].name=e.target.value;save()}});
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+
+function start(d){S=(d&&d.v===1)?d:(load()||fresh());if(S.screen==="game"&&S.phase==="event"&&!(S.t&&S.t.ev&&EV[S.t.ev.id]))S.phase="orders";render()}
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
